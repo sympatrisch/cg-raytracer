@@ -61,30 +61,119 @@
 
 
 // Die rekursive raytracing-Methode. Am besten ab einer bestimmten Rekursionstiefe (z.B. als Parameter übergeben) abbrechen.
-
-
-/*int main(void) {
-  // Bildschirm erstellen
-  // Kamera erstellen
-  // Für jede Pixelkoordinate x,y
-  //   Sehstrahl für x,y mit Kamera erzeugen
-  //   Farbe mit raytracing-Methode bestimmen
-  //   Beim Bildschirm die Farbe für Pixel x,y, setzten
-
-  return 0;   
-}
-*/
-
 #include "math.h"
 #include "geometry.h"
 #include <iostream>
 #include <vector>
 #include <algorithm>
-#include "image.hpp"
-#include "renderer.hpp"
 #include "camera.hpp"
+#include <vector>
+#include <fstream>
+#include <string>
+#include <algorithm>
+
+
+
+class Scene {
+public:
+    std::vector<Sphere3df> spheres;
+
+    Scene(const std::vector<Sphere3df>& s) : spheres(s) {}
+
+    bool intersect(const Ray3df& ray, Sphere3df& hitObject, float& closest_t) const {
+        bool hit = false;
+        closest_t = std::numeric_limits<float>::max();
+
+        for (const auto& sphere : spheres) {
+            Intersection_Context<float, 3> context;
+            if (sphere.intersects(ray, context) && context.t < closest_t) {
+                hit = true;
+                closest_t = context.t;
+                hitObject = sphere;
+            }
+        }
+
+        return hit;
+    }
+};
+
+
+    
+
+
+
+
+
+
+class Renderer {
+public:
+    Scene scene;
+
+    Renderer(const Scene& s) : scene(s) {}
+
+    Color trace(const Ray3df& ray) const {
+        Sphere3df hitObject;
+        float t;
+        if (scene.intersect(ray, hitObject, t)) {
+            return hitObject.color; // Farbe der Kugel zurückgeben
+        }
+
+        // Hintergrundfarbe (hellblau)
+        return Color(0.5f, 0.7f, 1.0f);
+    }
+};
+
+
+
+
+class Image {
+private:
+int width, height;
+std::vector<Color> pixels;
+
+// Helfer zum Clampen (0–255)
+static int toByte(float value) {
+    return static_cast<int>(256 * std::clamp(value, 0.0f, 0.999f));
+}
+
+public:
+Image(int w, int h) : width(w), height(h), pixels(w * h) {}
+
+void setPixel(int x, int y, const Color& c) {
+    if (x < 0 || x >= width || y < 0 || y >= height) return;
+    pixels[y * width + x] = c;
+}
+
+void savePPM(const std::string& filename) const {
+    std::ofstream out(filename);
+    out << "P3\n" << width << ' ' << height << "\n255\n";
+    for (int y = height - 1; y >= 0; --y) {
+        for (int x = 0; x < width; ++x) {
+            const Color& c = pixels[y * width + x];
+            out << toByte(c.r) << ' ' << toByte(c.g) << ' ' << toByte(c.b) << '\n';
+        }
+    }
+    out.close();
+}
+
+};
+
 
 int main(){
+
+  std::vector<Sphere3df> spheres = {
+    Sphere3df(Vector3df{0.0f, 0.0f, -1.0f}, 0.5f, Color(1.0f, 0.0f, 0.0f)), // Rot
+    Sphere3df(Vector3df{1.0f, 0.0f, -2.0f}, 0.5f, Color(0.0f, 1.0f, 0.0f)), // Grün
+    Sphere3df(Vector3df{-1.0f, 0.0f, -2.0f}, 0.5f, Color(0.0f, 0.0f, 1.0f)) // Blau
+};
+
+Scene scene(spheres);
+Renderer renderer(scene);
+
+
+    
+    
+
 
 
   int width = 400;
@@ -102,8 +191,15 @@ int main(){
 
   image.savePPM("output.ppm");
 
-  Camera camera({Vector3df{0.0f, 0.0f, 0.0f},Vector3df{0.0f, 0.0f, -1.0f},Vector3df{0.0f, 1.0f, 0.0f}, 90.0f, 16.0f / 9.0f});
-  Renderer renderer({ Sphere(Vector3df{0.0f, 0.0f, -1.0f}, 0.5f) });
+  Camera camera(
+    Vector3df({0, 0, 0}),      // Position der Kamera
+    Vector3df({0, 0, -1}),     // Blickrichtung
+    Vector3df({0, 1, 0}),      // "Oben"
+    90.0f,                     // Field of View
+    float(width) / height
+);
+
+  
 
   for (int y = 0; y < height; ++y) {
     for (int x = 0; x < width; ++x) {

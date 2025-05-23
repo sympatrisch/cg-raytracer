@@ -78,7 +78,7 @@ Sphere<FLOAT,N>::Sphere(Vector<FLOAT,N> center, FLOAT radius)
 // (g(t) - center )^2  = ( (ray.origin - center) + t ray.direction)^2 = r^2 
 // and abc-formula
 
-template <class FLOAT, size_t N>
+/*template <class FLOAT, size_t N>
 FLOAT Sphere<FLOAT,N>::intersects(const Ray<FLOAT, N> &ray) const {
   Vector<FLOAT,N> om = ray.origin - center;
   FLOAT  a = ray.direction * ray.direction,
@@ -93,6 +93,30 @@ FLOAT Sphere<FLOAT,N>::intersects(const Ray<FLOAT, N> &ray) const {
     return 0.5 * std::max(-b + d, -b - d) / a;
   }
   return 0.5 * std::min( std::max<FLOAT>(0.0, (-b + d)) , (-b - d) ) / a; 
+}
+*/
+
+template <class FLOAT, size_t N>
+FLOAT Sphere<FLOAT,N>::intersects(const Ray<FLOAT, N> &ray) const {
+  Vector<FLOAT,N> oc = ray.origin - center;
+  FLOAT a = ray.direction * ray.direction;
+  FLOAT b = 2.0f * (oc * ray.direction);
+  FLOAT c = oc * oc - radius * radius;
+  FLOAT discriminant = b * b - 4.0f * a * c;
+
+  if (discriminant < 0.0f) {
+    return 0.0f;
+  }
+
+  FLOAT sqrt_d = std::sqrt(discriminant);
+  FLOAT t1 = (-b - sqrt_d) / (2.0f * a);
+  FLOAT t2 = (-b + sqrt_d) / (2.0f * a);
+
+  // Gib die kleinste positive t zurück
+  if (t1 > 0.001f) return t1;
+  if (t2 > 0.001f) return t2;
+
+  return 0.0f;
 }
 
 

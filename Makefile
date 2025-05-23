@@ -115,6 +115,115 @@ depend:
 	$(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles\Makefile.cmake 1
 .PHONY : depend
 
+#=============================================================================
+# Target rules for targets named raytracer
+
+# Build rule for target.
+raytracer: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\Makefile2 raytracer
+.PHONY : raytracer
+
+# fast build rule for target.
+raytracer/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/build
+.PHONY : raytracer/fast
+
+camera.obj: camera.cpp.obj
+.PHONY : camera.obj
+
+# target to build an object file
+camera.cpp.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.obj
+.PHONY : camera.cpp.obj
+
+camera.i: camera.cpp.i
+.PHONY : camera.i
+
+# target to preprocess a source file
+camera.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.i
+.PHONY : camera.cpp.i
+
+camera.s: camera.cpp.s
+.PHONY : camera.s
+
+# target to generate assembly for a file
+camera.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.s
+.PHONY : camera.cpp.s
+
+geometry.obj: geometry.cc.obj
+.PHONY : geometry.obj
+
+# target to build an object file
+geometry.cc.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/geometry.cc.obj
+.PHONY : geometry.cc.obj
+
+geometry.i: geometry.cc.i
+.PHONY : geometry.i
+
+# target to preprocess a source file
+geometry.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/geometry.cc.i
+.PHONY : geometry.cc.i
+
+geometry.s: geometry.cc.s
+.PHONY : geometry.s
+
+# target to generate assembly for a file
+geometry.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/geometry.cc.s
+.PHONY : geometry.cc.s
+
+math.obj: math.cc.obj
+.PHONY : math.obj
+
+# target to build an object file
+math.cc.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/math.cc.obj
+.PHONY : math.cc.obj
+
+math.i: math.cc.i
+.PHONY : math.i
+
+# target to preprocess a source file
+math.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/math.cc.i
+.PHONY : math.cc.i
+
+math.s: math.cc.s
+.PHONY : math.s
+
+# target to generate assembly for a file
+math.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/math.cc.s
+.PHONY : math.cc.s
+
+raytracer.obj: raytracer.cc.obj
+.PHONY : raytracer.obj
+
+# target to build an object file
+raytracer.cc.obj:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/raytracer.cc.obj
+.PHONY : raytracer.cc.obj
+
+raytracer.i: raytracer.cc.i
+.PHONY : raytracer.i
+
+# target to preprocess a source file
+raytracer.cc.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/raytracer.cc.i
+.PHONY : raytracer.cc.i
+
+raytracer.s: raytracer.cc.s
+.PHONY : raytracer.s
+
+# target to generate assembly for a file
+raytracer.cc.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/raytracer.cc.s
+.PHONY : raytracer.cc.s
+
 # Help Target
 help:
 	@echo The following are some of the valid targets for this Makefile:
@@ -123,6 +232,19 @@ help:
 	@echo ... depend
 	@echo ... edit_cache
 	@echo ... rebuild_cache
+	@echo ... raytracer
+	@echo ... camera.obj
+	@echo ... camera.i
+	@echo ... camera.s
+	@echo ... geometry.obj
+	@echo ... geometry.i
+	@echo ... geometry.s
+	@echo ... math.obj
+	@echo ... math.i
+	@echo ... math.s
+	@echo ... raytracer.obj
+	@echo ... raytracer.i
+	@echo ... raytracer.s
 .PHONY : help
 
 

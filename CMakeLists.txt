@@ -6,6 +6,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 
 add_compile_options(-g -Wall -Wextra -Wpedantic -Wl,--stack,16777216)
 
+add_executable(raytracer
+    raytracer.cc
+    camera.cpp
+    math.cc
+    geometry.cc
+)
+
 #add_executable(math_test math_test.cc math.cc)
 #target_link_libraries(math_test gtest gtest_main)
 

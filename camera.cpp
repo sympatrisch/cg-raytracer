@@ -1,7 +1,7 @@
-
 #include "camera.hpp"
+#include <cmath> // für tan, M_PI
 
-Camera::Camera(Vector3df lookFrom, Vector3df lookAt, Vector3df vUp, float vfov, float aspect) 
+ ;Camera::Camera(Vector3df lookFrom, Vector3df lookAt, Vector3df vUp, float vfov, float aspect) 
 
     : origin({})
     , lowerLeftCorner({})
@@ -29,4 +29,9 @@ Camera::Camera(Vector3df lookFrom, Vector3df lookAt, Vector3df vUp, float vfov, 
     horizontal = viewportWidth * u;
     vertical = viewportHeight * v;
     lowerLeftCorner = origin - 0.5f * horizontal  - 0.5f * vertical - w;
+}
+
+Ray3df Camera::generateRay(float s, float t) const {
+    Vector3df direction = lowerLeftCorner + s * horizontal + t * vertical - origin;
+    return Ray3df(origin, direction);
 }

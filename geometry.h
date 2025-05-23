@@ -12,8 +12,12 @@
 
 template <class FLOAT, size_t N>
 struct Ray {
-  Vector<FLOAT,N> origin,
-                  direction;
+  Vector<FLOAT, N> origin, direction;
+
+  // Konstruktor hinzufügen
+  Ray(const Vector<FLOAT, N>& o, const Vector<FLOAT, N>& d)
+    : origin(o), direction(d) {}
+
 };
 
 // collection of intersection specific values, like intersection point, normal etc
@@ -86,7 +90,17 @@ public:
 
   Color color;
 
+ Sphere(Vector<FLOAT,N> center, FLOAT radius, Color color)
+    : center(center), radius(radius), color(color) {}
+
+  Sphere() : center(Vector<FLOAT,N>{0.0f}), radius(0.0f), color(0.0f, 0.0f, 0.0f) {}
+
+
+
+
+
   Sphere(Vector<FLOAT,N> center, FLOAT radius);
+  
   
   // returns true iff the given ray intersects this sphere
   // context.intersection is set to the intersection point,
