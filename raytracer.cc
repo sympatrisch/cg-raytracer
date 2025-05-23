@@ -1,8 +1,5 @@
-#include "math.h"
-#include "geometry.h"
-#include <iostream>
-#include <vector>
-#include <algorithm>
+
+
 
 // Die folgenden Kommentare beschreiben Datenstrukturen und Funktionen
 // Die Datenstrukturen und Funktionen die weiter hinten im Text beschrieben sind,
@@ -12,44 +9,6 @@
 // Der Bildschirm hat eine Auflösung (Breite x Höhe)
 // Kann zur Ausgabe einer PPM-Datei verwendet werden oder
 // mit SDL2 implementiert werden.
-
-
-void screen() {
-
-    // Image
-
-    int image_width = 256;
-    int image_height = 256;
-
-    // Render
-
-    std::cout << "P3\n" << image_width << ' ' << image_height << "\n255\n";
-
-    for (int j = 0; j < image_height; j++) {
-
-      std::clog << "\rScanlines remaining: " << (image_height - j) << ' ' << std::flush;
-        for (int i = 0; i < image_width; i++) {
-
-            /*auto r = double(i) / (image_width-1);
-            auto g = double(j) / (image_height-1);
-            auto b = 0.0;
-
-            int ir = int(255.999 * r);
-            int ig = int(255.999 * g);
-            int ib = int(255.999 * b);
-
-            std::cout << ir << ' ' << ig << ' ' << ib << '\n';
-            */
-
-            auto pixel_color = color{float(i) / (image_width-1), float(j) / (image_height-1), 0};
-            write_color(std::cout, pixel_color);
-        }
-    }
-}
-
-
-
-
 
 
 
@@ -64,31 +23,7 @@ void screen() {
 // Vor Setzen eines Pixels auf eine bestimmte Farbe (z.B. 8-Bit-Farbtiefe),
 // kann der Farbanteil mit 255 multipliziert  und der Nachkommaanteil verworfen werden.
 
-#ifndef COLOR_H
-#define COLOR_H
 
-#include "math.h"
-
-#include <iostream>
-
-using color = Vector3df;
-
-void write_color(std::ostream& out, const color& pixel_color) {
-  
-    auto r = pixel_color[0];
-    auto g = pixel_color[1];
-    auto b = pixel_color[2];
-
-    // Translate the [0,1] component values to the byte range [0,255].
-    int rbyte = int(255.999 * r);
-    int gbyte = int(255.999 * g);
-    int bbyte = int(255.999 * b);
-
-    // Write out the pixel color components.
-    out << rbyte << ' ' << gbyte << ' ' << bbyte << '\n';
-}
-
-#endif
 
 
 // Das "Material" der Objektoberfläche mit ambienten, diffusem und reflektiven Farbanteil.
@@ -139,3 +74,46 @@ void write_color(std::ostream& out, const color& pixel_color) {
   return 0;   
 }
 */
+
+#include "math.h"
+#include "geometry.h"
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include "image.hpp"
+#include "renderer.hpp"
+#include "camera.hpp"
+
+int main(){
+
+
+  int width = 400;
+  int height = 200;
+  Image image(width, height);
+  // Setze Farben pro Pixel
+  for (int y = 0; y < height; ++y) {
+    for (int x = 0; x < width; ++x) {
+      float r = float(x) / width;
+      float g = float(y) / height;
+      float b = 0.2f;
+      image.setPixel(x, y, Color(r, g, b));
+    }
+  }
+
+  image.savePPM("output.ppm");
+
+  Camera camera({Vector3df{0.0f, 0.0f, 0.0f},Vector3df{0.0f, 0.0f, -1.0f},Vector3df{0.0f, 1.0f, 0.0f}, 90.0f, 16.0f / 9.0f});
+  Renderer renderer({ Sphere(Vector3df{0.0f, 0.0f, -1.0f}, 0.5f) });
+
+  for (int y = 0; y < height; ++y) {
+    for (int x = 0; x < width; ++x) {
+      float u = float(x) / (width - 1);
+      float v = float(y) / (height - 1);
+      Ray3df ray = camera.generateRay(u, v);
+      Color col = renderer.trace(ray);
+      image.setPixel(x, y, col);
+    }
+  }
+
+  return 0;
+}

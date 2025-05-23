@@ -95,6 +95,7 @@ FLOAT Sphere<FLOAT,N>::intersects(const Ray<FLOAT, N> &ray) const {
   return 0.5 * std::min( std::max<FLOAT>(0.0, (-b + d)) , (-b - d) ) / a; 
 }
 
+
 template <class FLOAT, size_t N>
 bool Sphere<FLOAT,N>::intersects(const Ray<FLOAT, N> &ray, Intersection_Context<FLOAT, N> & context) const {
   FLOAT t = intersects(ray);

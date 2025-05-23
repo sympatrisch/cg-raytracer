@@ -65,6 +65,10 @@ struct Vector {
   template <class F, size_t K>    
   friend Vector<F, K> operator*(F scalar, Vector<F, K> value);
 
+  template <class F, size_t K>    
+  friend Vector<F, K> operator/(F scalar, Vector<F, K> value);
+
+
   // returns the vector sum of the to given vectors
   template <class F, size_t K>    
   friend Vector<F, K> operator+(const Vector<F, K> value, const Vector<F, K> addend);

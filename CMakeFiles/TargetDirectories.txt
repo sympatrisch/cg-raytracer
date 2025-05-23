@@ -1,0 +1,2 @@
+C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/CMakeFiles/edit_cache.dir
+C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/CMakeFiles/rebuild_cache.dir

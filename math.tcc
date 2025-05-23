@@ -1,4 +1,5 @@
 #include <cassert>
+#include <iostream>
 #include <cmath>
 #include "math.h"
 
@@ -136,5 +137,21 @@ FLOAT_TYPE operator*(Vector<FLOAT_TYPE, N> vector1, const Vector<FLOAT_TYPE, N> 
   }
   return sum;
 }
+
+template <class FLOAT_TYPE, size_t N>
+Vector<FLOAT_TYPE, N> operator/(FLOAT_TYPE scalar, const Vector<FLOAT_TYPE, N> vector2)
+{
+  if(scalar == 0){
+    std::cout <<"Error- divided by zero";
+    return {};
+  }
+
+  Vector<FLOAT_TYPE, N> retVector = {};
+  for (size_t i = 0;i < N; i++){
+    retVector[i] = vector2[i] / scalar;
+  }
+  return retVector;
+}
+
 
 

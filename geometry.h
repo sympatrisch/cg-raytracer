@@ -5,6 +5,7 @@
 #include "math.h"
 #include <iostream>
 #include <vector>
+#include "color.hpp"
 
 // contains geometric shapes and related stuff, like spheres, triangles, intersection algorithms.
 
@@ -82,6 +83,9 @@ protected:
   Vector<FLOAT,N> center;
   FLOAT radius;
 public:
+
+  Color color;
+
   Sphere(Vector<FLOAT,N> center, FLOAT radius);
   
   // returns true iff the given ray intersects this sphere
