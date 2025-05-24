@@ -177,11 +177,22 @@ public:
             test.operator-=(offsetPoint);
             float lightDistance = test.length();
             if (scene.intersect(shadowRay, blocker, tShadow) && tShadow < lightDistance) {
-                return ambient;
+                // Im Schatten: nur Ambient + Reflektion, keine direkte Beleuchtung
+                Vector3df reflectDir = ray.direction - 2 * (ray.direction * normal) * normal;
+                Ray3df reflectRay(offsetPoint, reflectDir.normalized());
+                Color reflectedColor = trace(reflectRay, depth + 1);
+
+                Color reflectWeight(
+                    1.0f - mat.reflectivity.r,
+                    1.0f - mat.reflectivity.g,
+                    1.0f - mat.reflectivity.b
+                );
+
+                return ambient * reflectWeight + reflectedColor * mat.reflectivity;
             }
 
             // Diffuse (Lambert)
-            float diff = std::max(normal * toLight, 0.0f);
+            float diff = std::max(normal * toLight, 0.1f);
             Color diffuse = diff * mat.diffuse * hitObject.color * light.intensity;
 
             // Specular (Phong)
@@ -250,25 +261,28 @@ void savePPM(const std::string& filename) const {
 int main() {
     std::vector<Sphere3df> spheres = {
         // Boden
-        Sphere3df(Vector3df{0.0f, -100.5f, -1.0f}, 100.0f, Color(0.5f, 0.5f, 0.5f), Material(default_material())),
+        Sphere3df(Vector3df{0.0f, -100.5f, -1.0f}, 100.0f, Color(0.6f, 0.6f, 0.6f), Material(default_material())),
 
         // Decke
-        Sphere3df(Vector3df{0.0f, 100.8f, -1.0f}, 100.0f, Color(0.5f, 0.5f, 0.5f), Material(default_material())),
+        Sphere3df(Vector3df{0.0f, 101.0f, -1.0f}, 100.0f, Color(0.6f, 0.6f, 0.6f), Material(default_material())),
 
         // Rückwand
-        Sphere3df(Vector3df{0.0f, 0.0f, -101.5f}, 100.0f, Color(0.5f, 0.5f, 0.5f), Material(default_material())),
+        Sphere3df(Vector3df{0.0f, 0.0f, -101.5f}, 100.0f, Color(0.6f, 0.6f, 0.6f), Material(shinyMaterial())),
+
+        // Vorderwand
+        Sphere3df(Vector3df{0.0f, 0.0f, 101.5f}, 100.0f, Color(0.0f, 0.0f, 1.0f), Material(shinyMaterial())),
 
         // Rechte Wand (blau)
-        Sphere3df(Vector3df{101.5f, 0.0f, -1.0f}, 100.0f, Color(0.0f, 0.0f, 0.8f), Material(default_material())),
+        Sphere3df(Vector3df{101.5f, 0.0f, -1.0f}, 100.0f, Color(0.0f, 1.0f, 0.0f), Material(default_material())),
 
         // Linke Wand (rot)
-        Sphere3df(Vector3df{-101.5f, 0.0f, -1.0f}, 100.0f, Color(0.8f, 0.0f, 0.0f), Material(default_material())),
+        Sphere3df(Vector3df{-101.5f, 0.0f, -1.0f}, 100.0f, Color(1.0f, 0.0f, 0.0f), Material(default_material())),
 
         // Spiegelkugel hinten rechts
-        Sphere3df(Vector3df{0.5f, -0.25f, -0.5f}, 0.3f, Color(1.0f), Material(shinyMaterial())),
+        Sphere3df(Vector3df{0.5f, -0.15f, -0.4f}, 0.4f, Color(1.0f), Material(shinyMaterial())),
 
         // Normale grüne Kugel hinten links
-        Sphere3df(Vector3df{-0.5f, -0.15f, -0.5f}, 0.3f, Color(0.0f, 1.0f, 0.0f), Material(default_material()))
+        Sphere3df(Vector3df{-0.5f, -0.15f, -0.4f}, 0.4f, Color(0.0f, 1.0f, 0.0f), Material(default_material()))
     };
 
     // std::vector<Light> lights = {
@@ -285,11 +299,11 @@ int main() {
 
 
     constexpr int width = 800;
-    constexpr int height = 400;
+    constexpr int height = 600;
     Image image(width, height);
 
     const Camera camera(
-        Vector3df{0, 0, 1},      // Position der Kamera
+        Vector3df{0, 0.5, 1},      // Position der Kamera
         Vector3df{0, 0, -1},     // Blickrichtung
         Vector3df{0, 1, 0},      // "Oben"
         90.0f * M_PI / 180.0f,   // FOV in RADIANS!
