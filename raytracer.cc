@@ -152,7 +152,8 @@ public:
         return in - 2.0f * (in * normal) * normal;
     }
 
-    static bool refract(const Vector3df& in, const Vector3df& normal, float n1, float n2, Vector3df& refracted) {
+    static bool refract(const Vector3df& in, const Vector3df& normal, float n1, float n2, Vector3df& refracted)
+ {
         float eta = n1 / n2;
         float cosi = -std::max(-1.0f, std::min(1.0f, in * normal));
         float sint2 = eta * eta * (1.0f - cosi * cosi);
@@ -199,14 +200,25 @@ public:
             }
             Color refraction(0.0f);
             if (hitObject.transparent) {
-                Vector3df refractedDir{};
-                float n1 = 1.0f;  // Luft
-                float n2 = hitObject.refractiveIndex;
+                // Ermittle ob der Strahl von außen oder innen kommt
+                bool entering = ray.direction * normal < 0.0f;
+                Vector3df n = entering ? normal : -1.0f * normal;
+                float n1 = entering ? 1.0f : hitObject.refractiveIndex;
+                float n2 = entering ? hitObject.refractiveIndex : 1.0f;
 
-                if (refract(ray.direction, normal, n1, n2, refractedDir)) {
+                Vector3df refractedDir{};
+                if (refract(ray.direction, n, n1, n2, refractedDir)) {
                     Ray3df refractedRay(hitPoint + 0.001f * refractedDir, refractedDir.normalized());
                     refraction = trace(refractedRay, depth + 1);
+                } else {
+                    // Totalreflexion (z.B. bei Glas → Luft)
+                    if (hitObject.reflective || hitObject.transparent) {
+                        Vector3df reflectedDir = reflect(ray.direction, normal).normalized();
+                        Ray3df reflectedRay(hitPoint + 0.001f * reflectedDir, reflectedDir);
+                        reflection = trace(reflectedRay, depth + 1);
+                    }
                 }
+
             }
 
 
@@ -268,35 +280,48 @@ void savePPM(const std::string& filename) const {
 int main() {
     std::vector<Sphere3df> spheres = {
         // Boden
-        Sphere3df(Vector3df{0.0f, -100.5f, -1.0f}, 100.0f, Color(0.8f, 0.8f, 0.0f)),
+        Sphere3df(Vector3df{0.0f, -100.5f, -1.0f}, 100.0f, Color(0.5f, 0.5f, 0.5f)),
 
-        // 🟥 Normale rote Kugel
-        Sphere3df(Vector3df{0.0f, 0.0f, -1.0f}, 0.5f, Color(1.0f, 0.0f, 0.0f)),
+        // Decke
+        Sphere3df(Vector3df{0.0f, 102.0f, -1.0f}, 100.0f, Color(0.5f, 0.5f, 0.5f)),
 
-        // 🪞 Reflektierende silberne Kugel
-        Sphere3df(Vector3df{-1.0f, 0.0f, -1.0f}, 0.5f, Color(0.9f, 0.9f, 0.9f), true),
+        // Rückwand
+        Sphere3df(Vector3df{0.0f, 0.0f, -101.5f}, 100.0f, Color(0.5f, 0.5f, 0.5f)),
 
-        // 🧊 Glaskugel (transparent + refractiveIndex)
-        Sphere3df(Vector3df{1.0f, 0.0f, -1.0f}, 0.5f, Color(0.95f, 0.95f, 1.0f), false, true, 1.5f)
+        // Rechte Wand (blau)
+        Sphere3df(Vector3df{101.5f, 0.0f, -1.0f}, 100.0f, Color(0.0f, 0.0f, 0.8f)),
+
+        // Linke Wand (rot)
+        Sphere3df(Vector3df{-101.5f, 0.0f, -1.0f}, 100.0f, Color(0.8f, 0.0f, 0.0f)),
+
+        // Spotlight (helle Kugel an der Decke in der Mitte)
+        //Sphere3df(Vector3df{0.0f, 1.2f, -0.5f}, 0.1f, Color(1.0f, 1.0f, 0.0f)),
+
+        // Glaskugel vorne in der Mitte
+        //Sphere3df(Vector3df{0.0f, -0.2f, -0.6f}, 0.25f, Color(1.0f), false, true, 1.5f),
+
+        // Spiegelkugel hinten rechts
+        Sphere3df(Vector3df{0.4f, -0.1f, -0.6f}, 0.4f, Color(1.0f), true, false),
+
+        // Normale grüne Kugel hinten links
+        Sphere3df(Vector3df{-0.5f, -0.1f, -0.4f}, 0.4f, Color(0.0f, 1.0f, 0.0f))
     };
 
 
-
-
     Scene scene(spheres);
-    Light light(Vector3df{-2.0f, 2.0f, 0.0f}, Color(1.0f, 1.0f, 1.0f), 1.0f);
+    Light light(Vector3df{0.0f, 4.0f, -0.5f}, Color(1.0f, 1.0f, 1.0f), 1.5f);
 
     Renderer renderer(scene, light);
 
 
     int width = 400;
-    int height = 200;
+    int height = 400;
     Image image(width, height);
 
     Camera camera(
-        Vector3df{0, 0, 0},      // Position der Kamera
+        Vector3df{0, 0, 1},      // Position der Kamera
         Vector3df{0, 0, -1},     // Blickrichtung
-        Vector3df{0, 1, 0},      // "Oben"
+        Vector3df{0, 2, 0},      // "Oben"
         90.0f * M_PI / 180.0f,   // FOV in RADIANS!
         width,
         height

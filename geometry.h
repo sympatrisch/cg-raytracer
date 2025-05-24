@@ -124,24 +124,21 @@ using Sphere3dfBase = Sphere<float, 3>;
 class Sphere3df : public Sphere3dfBase {
 public:
   bool reflective;
-  bool transparent;         // NEU
-  float refractiveIndex;    // NEU
+  bool transparent;
+  float refractiveIndex;
 
   Sphere3df(Vector3df center, float radius, const Color& color,
             bool reflective = false,
             bool transparent = false,
-            float refrIdx = 1.0f)
+            float refractiveIndex = 1.0f)
       : Sphere3dfBase(center, radius, color),
         reflective(reflective),
         transparent(transparent),
-        refractiveIndex(refrIdx) {}
+        refractiveIndex(refractiveIndex) {}
 
-  Sphere3df()
-      : Sphere3dfBase(),
-        reflective(false),
-        transparent(false),
-        refractiveIndex(1.0f) {}
+  Sphere3df() : Sphere3dfBase(), reflective(false), transparent(false), refractiveIndex(1.0f) {}
 };
+
 
 
 
