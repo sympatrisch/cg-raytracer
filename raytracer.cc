@@ -82,6 +82,7 @@ struct Light {
 
 
 
+
 class Camera {
     Vector3df position = {0.0f, 0.0f, 0.0f};
     Vector3df direction = {0.0f, 0.0f, 0.0f};
@@ -117,6 +118,8 @@ class Scene {
 public:
     std::vector<Sphere3df> spheres;
 
+    
+
     Scene(const std::vector<Sphere3df>& s) : spheres(s) {}
 
     bool intersect(const Ray3df& ray, Sphere3df& hitObject, float& closest_t) const {
@@ -145,11 +148,30 @@ public:
 
     Renderer(const Scene& s, const Light& l) : scene(s), light(l) {}
 
-    Color trace(const Ray3df& ray) const {
+    static Vector3df reflect(const Vector3df& in, const Vector3df& normal) {
+        return in - 2.0f * (in * normal) * normal;
+    }
+
+    static bool refract(const Vector3df& in, const Vector3df& normal, float n1, float n2, Vector3df& refracted) {
+        float eta = n1 / n2;
+        float cosi = -std::max(-1.0f, std::min(1.0f, in * normal));
+        float sint2 = eta * eta * (1.0f - cosi * cosi);
+
+        if (sint2 > 1.0f) return false; // Totalreflexion
+
+        float cost = std::sqrt(1.0f - sint2);
+        refracted = eta * in + (eta * cosi - cost) * normal;
+        return true;
+    }
+
+
+    Color trace(const Ray3df& ray, int depth = 0) const {
+        if (depth > 3) return Color(0.0f); // max recursion depth
+
         Sphere3df hitObject;
         float t;
         if (scene.intersect(ray, hitObject, t)) {
-            Vector3df hitPoint = ray.origin + t *  ray.direction;
+            Vector3df hitPoint = ray.origin + t * ray.direction;
             Vector3df normal = (hitPoint - hitObject.getCenter()).normalized();
             Vector3df toLight = (light.position - hitPoint).normalized();
             Vector3df toView = (-1.0f * ray.direction).normalized();
@@ -158,20 +180,55 @@ public:
             // Ambient
             Color ambient = 0.1f * hitObject.color;
 
-            // Diffuse (Lambert)
+            // Diffuse
             float diff = std::max(normal * toLight, 0.0f);
             Color diffuse = diff * hitObject.color * light.intensity;
 
-            // Specular (Phong)
+            // Specular
             float spec = pow(std::max(normal * halfVector, 0.0f), 32);
             Color specular = spec * light.color * light.intensity;
 
-            return ambient + diffuse + specular;
+            // Shadow check (wie vorher)
+
+            // 🔁 Reflection
+            Color reflection(0.0f);
+            if (hitObject.reflective) {
+                Vector3df reflectedDir = reflect(ray.direction, normal).normalized();
+                Ray3df reflectedRay(hitPoint + 0.001f * reflectedDir, reflectedDir);
+                reflection = trace(reflectedRay, depth + 1);
+            }
+            Color refraction(0.0f);
+            if (hitObject.transparent) {
+                Vector3df refractedDir{};
+                float n1 = 1.0f;  // Luft
+                float n2 = hitObject.refractiveIndex;
+
+                if (refract(ray.direction, normal, n1, n2, refractedDir)) {
+                    Ray3df refractedRay(hitPoint + 0.001f * refractedDir, refractedDir.normalized());
+                    refraction = trace(refractedRay, depth + 1);
+                }
+            }
+
+
+            // 🔗 Mischung
+            float reflectivity = hitObject.reflective ? 0.5f : 0.0f;
+            float transparency = hitObject.transparent ? 0.7f : 0.0f;
+
+            Color localColor = ambient + diffuse + specular;
+
+            return (1 - reflectivity - transparency) * localColor
+                   + reflectivity * reflection
+                   + transparency * refraction;
+
         }
 
-        // Hintergrundfarbe
-        return Color(0.5f, 0.7f, 1.0f);
+        return Color(0.5f, 0.7f, 1.0f); // Hintergrund
     }
+
+
+
+
+
 };
 
 
@@ -210,13 +267,25 @@ void savePPM(const std::string& filename) const {
 
 int main() {
     std::vector<Sphere3df> spheres = {
-        Sphere3df(Vector3df{0.0f, 0.0f, -1.0f}, 0.5f, Color(1.0f, 0.0f, 0.0f)), // Rot
-        Sphere3df(Vector3df{1.0f, 0.0f, -2.0f}, 0.5f, Color(0.0f, 1.0f, 0.0f)), // Grün
-        Sphere3df(Vector3df{-1.0f, 0.0f, -2.0f}, 0.5f, Color(0.0f, 0.0f, 1.0f)) // Blau
+        // Boden
+        Sphere3df(Vector3df{0.0f, -100.5f, -1.0f}, 100.0f, Color(0.8f, 0.8f, 0.0f)),
+
+        // 🟥 Normale rote Kugel
+        Sphere3df(Vector3df{0.0f, 0.0f, -1.0f}, 0.5f, Color(1.0f, 0.0f, 0.0f)),
+
+        // 🪞 Reflektierende silberne Kugel
+        Sphere3df(Vector3df{-1.0f, 0.0f, -1.0f}, 0.5f, Color(0.9f, 0.9f, 0.9f), true),
+
+        // 🧊 Glaskugel (transparent + refractiveIndex)
+        Sphere3df(Vector3df{1.0f, 0.0f, -1.0f}, 0.5f, Color(0.95f, 0.95f, 1.0f), false, true, 1.5f)
     };
 
+
+
+
     Scene scene(spheres);
-    Light light(Vector3df{5.0f, 5.0f, 0.0f}, Color(1.0f, 1.0f, 1.0f), 1.0f);
+    Light light(Vector3df{-2.0f, 2.0f, 0.0f}, Color(1.0f, 1.0f, 1.0f), 1.0f);
+
     Renderer renderer(scene, light);
 
 
