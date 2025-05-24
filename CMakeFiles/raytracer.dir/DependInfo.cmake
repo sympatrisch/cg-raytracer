@@ -8,7 +8,6 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/camera.cpp" "CMakeFiles/raytracer.dir/camera.cpp.obj" "gcc" "CMakeFiles/raytracer.dir/camera.cpp.obj.d"
   "C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/geometry.cc" "CMakeFiles/raytracer.dir/geometry.cc.obj" "gcc" "CMakeFiles/raytracer.dir/geometry.cc.obj.d"
   "C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/math.cc" "CMakeFiles/raytracer.dir/math.cc.obj" "gcc" "CMakeFiles/raytracer.dir/math.cc.obj.d"
   "C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/raytracer.cc" "CMakeFiles/raytracer.dir/raytracer.cc.obj" "gcc" "CMakeFiles/raytracer.dir/raytracer.cc.obj.d"

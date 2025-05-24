@@ -2,6 +2,7 @@
 #include <iostream>
 #include <cmath>
 #include "math.h"
+#pragma once
 
 template <class FLOAT_TYPE, size_t N>
 Vector<FLOAT_TYPE, N>::Vector( std::initializer_list<FLOAT_TYPE> values ) {
@@ -138,7 +139,7 @@ FLOAT_TYPE operator*(Vector<FLOAT_TYPE, N> vector1, const Vector<FLOAT_TYPE, N> 
   return sum;
 }
 
-template <class FLOAT_TYPE, size_t N>
+/*template <class FLOAT_TYPE, size_t N>
 Vector<FLOAT_TYPE, N> operator/(FLOAT_TYPE scalar, const Vector<FLOAT_TYPE, N> vector2)
 {
   if(scalar == 0){
@@ -152,6 +153,6 @@ Vector<FLOAT_TYPE, N> operator/(FLOAT_TYPE scalar, const Vector<FLOAT_TYPE, N> v
   }
   return retVector;
 }
-
+*/
 
 

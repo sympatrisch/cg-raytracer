@@ -43,10 +43,10 @@ cmake_force:
 SHELL = cmd.exe
 
 # The CMake executable.
-CMAKE_COMMAND = C:\msys64\mingw64\bin\cmake.exe
+CMAKE_COMMAND = "C:\Program Files\JetBrains\CLion 2025.1.1\bin\cmake\win\x64\bin\cmake.exe"
 
 # The command to remove a file.
-RM = C:\msys64\mingw64\bin\cmake.exe -E rm -f
+RM = "C:\Program Files\JetBrains\CLion 2025.1.1\bin\cmake\win\x64\bin\cmake.exe" -E rm -f
 
 # Escaping for special characters.
 EQUALS = =
@@ -85,24 +85,10 @@ CMakeFiles/raytracer.dir/raytracer.cc.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/raytracer.dir/raytracer.cc.s"
 	C:\msys64\ucrt64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\raytracer.cc" -o CMakeFiles\raytracer.dir\raytracer.cc.s
 
-CMakeFiles/raytracer.dir/camera.cpp.obj: CMakeFiles/raytracer.dir/flags.make
-CMakeFiles/raytracer.dir/camera.cpp.obj: camera.cpp
-CMakeFiles/raytracer.dir/camera.cpp.obj: CMakeFiles/raytracer.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/raytracer.dir/camera.cpp.obj"
-	C:\msys64\ucrt64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/raytracer.dir/camera.cpp.obj -MF CMakeFiles\raytracer.dir\camera.cpp.obj.d -o CMakeFiles\raytracer.dir\camera.cpp.obj -c "C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\camera.cpp"
-
-CMakeFiles/raytracer.dir/camera.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/raytracer.dir/camera.cpp.i"
-	C:\msys64\ucrt64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E "C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\camera.cpp" > CMakeFiles\raytracer.dir\camera.cpp.i
-
-CMakeFiles/raytracer.dir/camera.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/raytracer.dir/camera.cpp.s"
-	C:\msys64\ucrt64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S "C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\camera.cpp" -o CMakeFiles\raytracer.dir\camera.cpp.s
-
 CMakeFiles/raytracer.dir/math.cc.obj: CMakeFiles/raytracer.dir/flags.make
 CMakeFiles/raytracer.dir/math.cc.obj: math.cc
 CMakeFiles/raytracer.dir/math.cc.obj: CMakeFiles/raytracer.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/raytracer.dir/math.cc.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/raytracer.dir/math.cc.obj"
 	C:\msys64\ucrt64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/raytracer.dir/math.cc.obj -MF CMakeFiles\raytracer.dir\math.cc.obj.d -o CMakeFiles\raytracer.dir\math.cc.obj -c "C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\math.cc"
 
 CMakeFiles/raytracer.dir/math.cc.i: cmake_force
@@ -116,7 +102,7 @@ CMakeFiles/raytracer.dir/math.cc.s: cmake_force
 CMakeFiles/raytracer.dir/geometry.cc.obj: CMakeFiles/raytracer.dir/flags.make
 CMakeFiles/raytracer.dir/geometry.cc.obj: geometry.cc
 CMakeFiles/raytracer.dir/geometry.cc.obj: CMakeFiles/raytracer.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/raytracer.dir/geometry.cc.obj"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir="C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/raytracer.dir/geometry.cc.obj"
 	C:\msys64\ucrt64\bin\c++.exe $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/raytracer.dir/geometry.cc.obj -MF CMakeFiles\raytracer.dir\geometry.cc.obj.d -o CMakeFiles\raytracer.dir\geometry.cc.obj -c "C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\geometry.cc"
 
 CMakeFiles/raytracer.dir/geometry.cc.i: cmake_force
@@ -130,7 +116,6 @@ CMakeFiles/raytracer.dir/geometry.cc.s: cmake_force
 # Object files for target raytracer
 raytracer_OBJECTS = \
 "CMakeFiles/raytracer.dir/raytracer.cc.obj" \
-"CMakeFiles/raytracer.dir/camera.cpp.obj" \
 "CMakeFiles/raytracer.dir/math.cc.obj" \
 "CMakeFiles/raytracer.dir/geometry.cc.obj"
 
@@ -138,14 +123,13 @@ raytracer_OBJECTS = \
 raytracer_EXTERNAL_OBJECTS =
 
 raytracer.exe: CMakeFiles/raytracer.dir/raytracer.cc.obj
-raytracer.exe: CMakeFiles/raytracer.dir/camera.cpp.obj
 raytracer.exe: CMakeFiles/raytracer.dir/math.cc.obj
 raytracer.exe: CMakeFiles/raytracer.dir/geometry.cc.obj
 raytracer.exe: CMakeFiles/raytracer.dir/build.make
 raytracer.exe: CMakeFiles/raytracer.dir/linkLibs.rsp
 raytracer.exe: CMakeFiles/raytracer.dir/objects1.rsp
 raytracer.exe: CMakeFiles/raytracer.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_5) "Linking CXX executable raytracer.exe"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir="C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe 2\CMakeFiles" --progress-num=$(CMAKE_PROGRESS_4) "Linking CXX executable raytracer.exe"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles\raytracer.dir\link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

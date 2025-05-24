@@ -1,10 +1,10 @@
 #ifndef GEOMETRY_H
 #define GEOMETRY_H
+#pragma once
 
 
 #include "math.h"
 #include <iostream>
-#include <vector>
 #include "color.hpp"
 
 // contains geometric shapes and related stuff, like spheres, triangles, intersection algorithms.
@@ -37,6 +37,7 @@ struct Intersection_Context {
 // normal and direction have to be normalized
 template <class FLOAT, size_t N>
 bool refract(FLOAT refraction_index, Vector<FLOAT, N> normal, Vector<FLOAT, N> direction, Vector<FLOAT, N> & transmission);
+
 
 
 
@@ -88,9 +89,12 @@ protected:
   FLOAT radius;
 public:
 
+Vector<FLOAT, N> getCenter() const { return center; }
+
+  
   Color color;
 
- Sphere(Vector<FLOAT,N> center, FLOAT radius, Color color)
+ Sphere(Vector<FLOAT,N> center, FLOAT radius, const Color color)
     : center(center), radius(radius), color(color) {}
 
   Sphere() : center(Vector<FLOAT,N>{0.0f}), radius(0.0f), color(0.0f, 0.0f, 0.0f) {}
@@ -99,7 +103,7 @@ public:
 
 
 
-  Sphere(Vector<FLOAT,N> center, FLOAT radius);
+ // Sphere(Vector<FLOAT,N> center, FLOAT radius);
   
   
   // returns true iff the given ray intersects this sphere
@@ -169,4 +173,9 @@ typedef Sphere<float, 3u> Sphere3df;
 typedef Triangle<float, 3u> Triangle3df;
 
 
+
+
+
+#include "geometry.tcc"
 #endif
+

@@ -47,10 +47,10 @@ cmake_force:
 SHELL = cmd.exe
 
 # The CMake executable.
-CMAKE_COMMAND = C:\msys64\mingw64\bin\cmake.exe
+CMAKE_COMMAND = "C:\Program Files\JetBrains\CLion 2025.1.1\bin\cmake\win\x64\bin\cmake.exe"
 
 # The command to remove a file.
-RM = C:\msys64\mingw64\bin\cmake.exe -E rm -f
+RM = "C:\Program Files\JetBrains\CLion 2025.1.1\bin\cmake\win\x64\bin\cmake.exe" -E rm -f
 
 # Escaping for special characters.
 EQUALS = =
@@ -67,7 +67,7 @@ CMAKE_BINARY_DIR = "C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgab
 # Special rule for the target edit_cache
 edit_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "No interactive CMake dialog available..."
-	C:\msys64\mingw64\bin\cmake.exe -E echo "No interactive CMake dialog available."
+	"C:\Program Files\JetBrains\CLion 2025.1.1\bin\cmake\win\x64\bin\cmake.exe" -E echo "No interactive CMake dialog available."
 .PHONY : edit_cache
 
 # Special rule for the target edit_cache
@@ -77,7 +77,7 @@ edit_cache/fast: edit_cache
 # Special rule for the target rebuild_cache
 rebuild_cache:
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --cyan "Running CMake to regenerate build system..."
-	C:\msys64\mingw64\bin\cmake.exe --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
+	"C:\Program Files\JetBrains\CLion 2025.1.1\bin\cmake\win\x64\bin\cmake.exe" --regenerate-during-build -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR)
 .PHONY : rebuild_cache
 
 # Special rule for the target rebuild_cache
@@ -127,30 +127,6 @@ raytracer: cmake_check_build_system
 raytracer/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/build
 .PHONY : raytracer/fast
-
-camera.obj: camera.cpp.obj
-.PHONY : camera.obj
-
-# target to build an object file
-camera.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.obj
-.PHONY : camera.cpp.obj
-
-camera.i: camera.cpp.i
-.PHONY : camera.i
-
-# target to preprocess a source file
-camera.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.i
-.PHONY : camera.cpp.i
-
-camera.s: camera.cpp.s
-.PHONY : camera.s
-
-# target to generate assembly for a file
-camera.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.s
-.PHONY : camera.cpp.s
 
 geometry.obj: geometry.cc.obj
 .PHONY : geometry.obj
@@ -233,9 +209,6 @@ help:
 	@echo ... edit_cache
 	@echo ... rebuild_cache
 	@echo ... raytracer
-	@echo ... camera.obj
-	@echo ... camera.i
-	@echo ... camera.s
 	@echo ... geometry.obj
 	@echo ... geometry.i
 	@echo ... geometry.s

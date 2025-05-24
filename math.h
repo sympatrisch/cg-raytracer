@@ -5,6 +5,7 @@
 #include <array>
 #include <cstddef>
 #include <cmath>
+#pragma once
 
 // A Vector consisting of N scalar values of type FLOAT_TYPE
 template<class FLOAT_TYPE, size_t N>
@@ -49,7 +50,14 @@ struct Vector {
   
   // normalize this Vector to the length 1  
   void normalize();
-  
+
+  Vector<FLOAT_TYPE, N> normalized() const {
+  Vector<FLOAT_TYPE, N> result = *this;
+  result.normalize();
+  return result;
+}
+
+
   // returns the specular reflective "ray" Vector wrt the give normal vector
   // normal must be a normalized vector
   Vector get_reflective(Vector normal) const;
@@ -64,10 +72,6 @@ struct Vector {
   // returns the scalar product of the given scalar and value
   template <class F, size_t K>    
   friend Vector<F, K> operator*(F scalar, Vector<F, K> value);
-
-  template <class F, size_t K>    
-  friend Vector<F, K> operator/(F scalar, Vector<F, K> value);
-
 
   // returns the vector sum of the to given vectors
   template <class F, size_t K>    

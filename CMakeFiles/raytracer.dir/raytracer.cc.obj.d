@@ -166,12 +166,13 @@ CMakeFiles/raytracer.dir/raytracer.cc.obj: \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/ostream.tcc \
  C:/msys64/ucrt64/include/c++/14.2.0/istream \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/istream.tcc \
+ C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe\ 2\color.hpp \
+ C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe\ 2\geometry.tcc \
  C:/msys64/ucrt64/include/c++/14.2.0/vector \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/stl_uninitialized.h \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/stl_vector.h \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/stl_bvector.h \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/vector.tcc \
- C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe\ 2\color.hpp \
  C:/msys64/ucrt64/include/c++/14.2.0/algorithm \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/stl_algo.h \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/algorithmfwd.h \
@@ -182,7 +183,6 @@ CMakeFiles/raytracer.dir/raytracer.cc.obj: \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/ranges_algobase.h \
  C:/msys64/ucrt64/include/c++/14.2.0/pstl/glue_algorithm_defs.h \
  C:/msys64/ucrt64/include/c++/14.2.0/pstl/execution_defs.h \
- C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe\ 2\camera.hpp \
  C:/msys64/ucrt64/include/c++/14.2.0/fstream \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/codecvt.h \
  C:/msys64/ucrt64/include/c++/14.2.0/x86_64-w64-mingw32/bits/basic_file.h \

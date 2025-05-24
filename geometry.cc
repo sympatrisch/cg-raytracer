@@ -1,5 +1,5 @@
 #include "geometry.h"
-#include "geometry.tcc"
+
 
 template class Intersection_Context<float,3u>;
 
@@ -11,6 +11,8 @@ template class AxisAlignedBoundingBox<float, 3u>;
 
 template class Sphere<float, 2u>;
 template class Sphere<float, 3u>; 
+
+
 
 template class Triangle<float, 3u>; 
 

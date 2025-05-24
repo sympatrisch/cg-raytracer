@@ -1,3 +1,4 @@
+#pragma once
 template <class FLOAT, size_t N>
 AxisAlignedBoundingBox<FLOAT, N>::AxisAlignedBoundingBox(Vector<FLOAT,N> center, Vector<FLOAT,N> half_edge_length)
   : center(center), half_edge_length(half_edge_length)
@@ -66,12 +67,14 @@ Vector<FLOAT, N> AxisAlignedBoundingBox<FLOAT, N>::sweep_intersects(AxisAlignedB
 }
 
 
-
+/*
 template <class FLOAT, size_t N>
 Sphere<FLOAT,N>::Sphere(Vector<FLOAT,N> center, FLOAT radius)
  : center(center), radius(radius)
 {
 }
+
+*/
 
 
 // solution via
@@ -217,13 +220,14 @@ template <class FLOAT, size_t N>
 bool refract(FLOAT refraction_index, Vector<FLOAT, N> normal, Vector<FLOAT, N> direction, Vector<FLOAT, N> & transmission) {
    FLOAT cos_theta = direction * normal; // both vectors need to be normalized
    FLOAT sin_phi_squared = refraction_index * refraction_index * (static_cast<FLOAT>(1.0) - cos_theta * cos_theta);
-     
+
    if ( sin_phi_squared > static_cast<FLOAT>(1.0f) ) {
      return false; // total internal reflection
    }
    FLOAT cos_phi = sqrt( static_cast<FLOAT>(1.0f) - sin_phi_squared );
    transmission = refraction_index * (direction - cos_theta * normal  ) - cos_phi * normal;
-   
+
    return true;
 }
+
 
