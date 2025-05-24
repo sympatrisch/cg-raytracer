@@ -73,6 +73,11 @@ Sphere<FLOAT,N>::Sphere(Vector<FLOAT,N> center, FLOAT radius)
 {
 }
 
+template <class FLOAT, size_t N>
+Sphere<FLOAT,N>::Sphere(Vector<FLOAT,N> center, FLOAT radius, Color color)
+    : center(center), radius(radius), color(color) {}
+
+
 
 // solution via
 // (g(t) - center )^2  = ( (ray.origin - center) + t ray.direction)^2 = r^2 
@@ -217,13 +222,14 @@ template <class FLOAT, size_t N>
 bool refract(FLOAT refraction_index, Vector<FLOAT, N> normal, Vector<FLOAT, N> direction, Vector<FLOAT, N> & transmission) {
    FLOAT cos_theta = direction * normal; // both vectors need to be normalized
    FLOAT sin_phi_squared = refraction_index * refraction_index * (static_cast<FLOAT>(1.0) - cos_theta * cos_theta);
-     
+
    if ( sin_phi_squared > static_cast<FLOAT>(1.0f) ) {
      return false; // total internal reflection
    }
    FLOAT cos_phi = sqrt( static_cast<FLOAT>(1.0f) - sin_phi_squared );
    transmission = refraction_index * (direction - cos_theta * normal  ) - cos_phi * normal;
-   
+
    return true;
 }
+
 

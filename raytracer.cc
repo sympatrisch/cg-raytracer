@@ -66,12 +66,53 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
-#include "camera.hpp"
 #include <vector>
 #include <fstream>
 #include <string>
 #include <algorithm>
 
+
+struct Light {
+    Vector3df position;
+    Color color;
+    float intensity;
+
+    Light(Vector3df pos, Color col, float i)
+        : position(pos), color(col), intensity(i) {}
+};
+
+
+
+
+class Camera {
+    Vector3df position = {0.0f, 0.0f, 0.0f};
+    Vector3df direction = {0.0f, 0.0f, 0.0f};
+    Vector3df up = {0.0f, 0.0f, 0.0f};
+    float fov;
+    int imageWidth, imageHeight;
+
+public:
+    Camera(Vector3df position, Vector3df direction, Vector3df up, float fov, int width, int height)
+            : position(position), direction(direction), up(up), fov(fov), imageWidth(width), imageHeight(height) {}
+
+    [[nodiscard]] Ray3df get_ray(int x, int y) const {
+        // Ray durch Pixel (x, y) berechnen
+        Vector3df screenCenter = position + direction;
+        float aspectRatio = static_cast<float>(imageWidth) / imageHeight;
+        float scale = tan(fov / 2);
+
+        Vector3df right = direction.cross_product(up).normalized();
+        Vector3df upCorrected = right.cross_product(direction).normalized();
+
+        float pixelX = (2 * ((x + 0.5f) / imageWidth) - 1) * aspectRatio * scale;
+        float pixelY = (1 - 2 * ((y + 0.5f) / imageHeight)) * scale;
+
+        Vector3df pixelPos = screenCenter + pixelX * right + pixelY * upCorrected;
+        Vector3df rayDir = (pixelPos - position).normalized();
+
+        return Ray3df{position, rayDir};
+    }
+};
 
 
 class Scene {
@@ -90,6 +131,8 @@ public:
                 hit = true;
                 closest_t = context.t;
                 hitObject = sphere;
+                if (hit) std::cout << "Hit at t = " << closest_t << std::endl;
+
             }
         }
 
@@ -97,33 +140,41 @@ public:
     }
 };
 
-
-    
-
-
-
-
-
-
 class Renderer {
 public:
     Scene scene;
+    Light light;
 
-    Renderer(const Scene& s) : scene(s) {}
+    Renderer(const Scene& s, const Light& l) : scene(s), light(l) {}
 
     Color trace(const Ray3df& ray) const {
         Sphere3df hitObject;
         float t;
         if (scene.intersect(ray, hitObject, t)) {
-            return hitObject.color; // Farbe der Kugel zurückgeben
+            Vector3df hitPoint = ray.origin + t *  ray.direction;
+            Vector3df normal = (hitPoint - hitObject.getCenter()).normalized();
+            Vector3df toLight = (light.position - hitPoint).normalized();
+            Vector3df toView = (-1.0f * ray.direction).normalized();
+            Vector3df halfVector = (toLight + toView).normalized();
+
+            // Ambient
+            Color ambient = 0.1f * hitObject.color;
+
+            // Diffuse (Lambert)
+            float diff = std::max(normal * toLight, 0.0f);
+            Color diffuse = diff * hitObject.color * light.intensity;
+
+            // Specular (Phong)
+            float spec = pow(std::max(normal * halfVector, 0.0f), 32);
+            Color specular = spec * light.color * light.intensity;
+
+            return ambient + diffuse + specular;
         }
 
-        // Hintergrundfarbe (hellblau)
+        // Hintergrundfarbe
         return Color(0.5f, 0.7f, 1.0f);
     }
 };
-
-
 
 
 class Image {
@@ -159,57 +210,42 @@ void savePPM(const std::string& filename) const {
 };
 
 
-int main(){
+int main() {
+    std::vector<Sphere3df> spheres = {
+        Sphere3df(Vector3df{0.0f, 0.0f, -1.0f}, 0.5f, Color(1.0f, 0.0f, 0.0f)), // Rot
+        Sphere3df(Vector3df{1.0f, 0.0f, -2.0f}, 0.5f, Color(0.0f, 1.0f, 0.0f)), // Grün
+        Sphere3df(Vector3df{-1.0f, 0.0f, -2.0f}, 0.5f, Color(0.0f, 0.0f, 1.0f)) // Blau
+    };
 
-  std::vector<Sphere3df> spheres = {
-    Sphere3df(Vector3df{0.0f, 0.0f, -1.0f}, 0.5f, Color(1.0f, 0.0f, 0.0f)), // Rot
-    Sphere3df(Vector3df{1.0f, 0.0f, -2.0f}, 0.5f, Color(0.0f, 1.0f, 0.0f)), // Grün
-    Sphere3df(Vector3df{-1.0f, 0.0f, -2.0f}, 0.5f, Color(0.0f, 0.0f, 1.0f)) // Blau
-};
-
-Scene scene(spheres);
-Renderer renderer(scene);
-
-
-    
-    
+    Scene scene(spheres);
+    Light light(Vector3df{5.0f, 5.0f, 0.0f}, Color(1.0f, 1.0f, 1.0f), 1.0f);
+    Renderer renderer(scene, light);
 
 
+    int width = 400;
+    int height = 200;
+    Image image(width, height);
 
-  int width = 400;
-  int height = 200;
-  Image image(width, height);
-  // Setze Farben pro Pixel
-  for (int y = 0; y < height; ++y) {
-    for (int x = 0; x < width; ++x) {
-      float r = float(x) / width;
-      float g = float(y) / height;
-      float b = 0.2f;
-      image.setPixel(x, y, Color(r, g, b));
+    Camera camera(
+        Vector3df{0, 0, 0},      // Position der Kamera
+        Vector3df{0, 0, -1},     // Blickrichtung
+        Vector3df{0, 1, 0},      // "Oben"
+        90.0f * M_PI / 180.0f,   // FOV in RADIANS!
+        width,
+        height
+    );
+
+    // ✅ Jetzt: nur einmal rendern – mit Rays!
+    for (int y = 0; y < height; ++y) {
+        for (int x = 0; x < width; ++x) {
+            Ray3df ray = camera.get_ray(x, y);
+            Color col = renderer.trace(ray);
+            image.setPixel(x, y, col);
+        }
     }
-  }
 
-  image.savePPM("output.ppm");
+    // ✅ Jetzt korrekt: nach dem Raytracing speichern
+    image.savePPM("output.ppm");
 
-  Camera camera(
-    Vector3df({0, 0, 0}),      // Position der Kamera
-    Vector3df({0, 0, -1}),     // Blickrichtung
-    Vector3df({0, 1, 0}),      // "Oben"
-    90.0f,                     // Field of View
-    float(width) / height
-);
-
-  
-
-  for (int y = 0; y < height; ++y) {
-    for (int x = 0; x < width; ++x) {
-      float u = float(x) / (width - 1);
-      float v = float(y) / (height - 1);
-      Ray3df ray = camera.generateRay(u, v);
-      Color col = renderer.trace(ray);
-      image.setPixel(x, y, col);
-    }
-  }
-
-  return 0;
+    return 0;
 }

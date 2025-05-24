@@ -1,6 +1,4 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/raytracer.dir/camera.cpp.obj"
-  "CMakeFiles/raytracer.dir/camera.cpp.obj.d"
   "CMakeFiles/raytracer.dir/geometry.cc.obj"
   "CMakeFiles/raytracer.dir/geometry.cc.obj.d"
   "CMakeFiles/raytracer.dir/math.cc.obj"

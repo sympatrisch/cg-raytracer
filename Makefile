@@ -128,30 +128,6 @@ raytracer/fast:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/build
 .PHONY : raytracer/fast
 
-camera.obj: camera.cpp.obj
-.PHONY : camera.obj
-
-# target to build an object file
-camera.cpp.obj:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.obj
-.PHONY : camera.cpp.obj
-
-camera.i: camera.cpp.i
-.PHONY : camera.i
-
-# target to preprocess a source file
-camera.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.i
-.PHONY : camera.cpp.i
-
-camera.s: camera.cpp.s
-.PHONY : camera.s
-
-# target to generate assembly for a file
-camera.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles\raytracer.dir\build.make CMakeFiles/raytracer.dir/camera.cpp.s
-.PHONY : camera.cpp.s
-
 geometry.obj: geometry.cc.obj
 .PHONY : geometry.obj
 
@@ -233,9 +209,6 @@ help:
 	@echo ... edit_cache
 	@echo ... rebuild_cache
 	@echo ... raytracer
-	@echo ... camera.obj
-	@echo ... camera.i
-	@echo ... camera.s
 	@echo ... geometry.obj
 	@echo ... geometry.i
 	@echo ... geometry.s

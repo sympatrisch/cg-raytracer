@@ -8,7 +8,6 @@ add_compile_options(-g -Wall -Wextra -Wpedantic -Wl,--stack,16777216)
 
 add_executable(raytracer
     raytracer.cc
-    camera.cpp
     math.cc
     geometry.cc
 )
