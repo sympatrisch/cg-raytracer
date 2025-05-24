@@ -82,7 +82,6 @@ struct Light {
 
 
 
-
 class Camera {
     Vector3df position = {0.0f, 0.0f, 0.0f};
     Vector3df direction = {0.0f, 0.0f, 0.0f};
@@ -118,8 +117,6 @@ class Scene {
 public:
     std::vector<Sphere3df> spheres;
 
-    
-
     Scene(const std::vector<Sphere3df>& s) : spheres(s) {}
 
     bool intersect(const Ray3df& ray, Sphere3df& hitObject, float& closest_t) const {
@@ -132,8 +129,6 @@ public:
                 hit = true;
                 closest_t = context.t;
                 hitObject = sphere;
-                if (hit) std::cout << "Hit at t = " << closest_t << std::endl;
-
             }
         }
 
@@ -145,29 +140,14 @@ class Renderer {
 public:
     Scene scene;
     Light light;
+    int maxDepth = 3;
 
     Renderer(const Scene& s, const Light& l) : scene(s), light(l) {}
 
-    static Vector3df reflect(const Vector3df& in, const Vector3df& normal) {
-        return in - 2.0f * (in * normal) * normal;
-    }
-
-    static bool refract(const Vector3df& in, const Vector3df& normal, float n1, float n2, Vector3df& refracted)
- {
-        float eta = n1 / n2;
-        float cosi = -std::max(-1.0f, std::min(1.0f, in * normal));
-        float sint2 = eta * eta * (1.0f - cosi * cosi);
-
-        if (sint2 > 1.0f) return false; // Totalreflexion
-
-        float cost = std::sqrt(1.0f - sint2);
-        refracted = eta * in + (eta * cosi - cost) * normal;
-        return true;
-    }
-
-
     Color trace(const Ray3df& ray, int depth = 0) const {
-        if (depth > 3) return Color(0.0f); // max recursion depth
+        if (depth > maxDepth) {
+            return Color(0, 0, 0); // Abbruch: zu tiefe Rekursion
+        }
 
         Sphere3df hitObject;
         float t;
@@ -178,69 +158,59 @@ public:
             Vector3df toView = (-1.0f * ray.direction).normalized();
             Vector3df halfVector = (toLight + toView).normalized();
 
+            Material mat = hitObject.getMaterial();
+
             // Ambient
-            Color ambient = 0.1f * hitObject.color;
+            Color ambient = mat.ambient * hitObject.color;
 
-            // Diffuse
+            // Schatten prüfen
+            Vector3df scaledNormal = normal;
+            scaledNormal.operator*=(0.001f);
+            Vector3df offsetPoint = hitPoint;
+            offsetPoint.operator+=(scaledNormal);
+            Ray3df shadowRay(offsetPoint, toLight);
+            Sphere3df blocker;
+            float tShadow;
+
+
+            Vector3df test = light.position;
+            test.operator-=(offsetPoint);
+            float lightDistance = test.length();
+            if (scene.intersect(shadowRay, blocker, tShadow) && tShadow < lightDistance) {
+                return ambient;
+            }
+
+            // Diffuse (Lambert)
             float diff = std::max(normal * toLight, 0.0f);
-            Color diffuse = diff * hitObject.color * light.intensity;
+            Color diffuse = diff * mat.diffuse * hitObject.color * light.intensity;
 
-            // Specular
+            // Specular (Phong)
             float spec = pow(std::max(normal * halfVector, 0.0f), 32);
             Color specular = spec * light.color * light.intensity;
 
-            // Shadow check (wie vorher)
+            // Reflektion
+            Vector3df reflectDir = ray.direction - 2 * (ray.direction * normal) * normal;
+            Ray3df reflectRay(offsetPoint, reflectDir.normalized());
 
-            // 🔁 Reflection
-            Color reflection(0.0f);
-            if (hitObject.reflective) {
-                Vector3df reflectedDir = reflect(ray.direction, normal).normalized();
-                Ray3df reflectedRay(hitPoint + 0.001f * reflectedDir, reflectedDir);
-                reflection = trace(reflectedRay, depth + 1);
-            }
-            Color refraction(0.0f);
-            if (hitObject.transparent) {
-                // Ermittle ob der Strahl von außen oder innen kommt
-                bool entering = ray.direction * normal < 0.0f;
-                Vector3df n = entering ? normal : -1.0f * normal;
-                float n1 = entering ? 1.0f : hitObject.refractiveIndex;
-                float n2 = entering ? hitObject.refractiveIndex : 1.0f;
+            Color reflectedColor = trace(reflectRay, depth + 1);
 
-                Vector3df refractedDir{};
-                if (refract(ray.direction, n, n1, n2, refractedDir)) {
-                    Ray3df refractedRay(hitPoint + 0.001f * refractedDir, refractedDir.normalized());
-                    refraction = trace(refractedRay, depth + 1);
-                } else {
-                    // Totalreflexion (z.B. bei Glas → Luft)
-                    if (hitObject.reflective || hitObject.transparent) {
-                        Vector3df reflectedDir = reflect(ray.direction, normal).normalized();
-                        Ray3df reflectedRay(hitPoint + 0.001f * reflectedDir, reflectedDir);
-                        reflection = trace(reflectedRay, depth + 1);
-                    }
-                }
-
-            }
-
-
-            // 🔗 Mischung
-            float reflectivity = hitObject.reflective ? 0.5f : 0.0f;
-            float transparency = hitObject.transparent ? 0.7f : 0.0f;
-
+            // Kombiniere Farbe mit Reflektion
             Color localColor = ambient + diffuse + specular;
 
-            return (1 - reflectivity - transparency) * localColor
-                   + reflectivity * reflection
-                   + transparency * refraction;
+            Color reflectWeight(
+                1.0f - mat.reflectivity.r,
+                1.0f - mat.reflectivity.g,
+                1.0f - mat.reflectivity.b
+            );
 
+            Color finalColor = localColor * reflectWeight + reflectedColor * mat.reflectivity;
+
+            return finalColor;
         }
 
-        return Color(0.5f, 0.7f, 1.0f); // Hintergrund
+        // Hintergrundfarbe
+        return Color(0.5f, 0.7f, 1.0f);
     }
-
-
-
-
-
 };
 
 
@@ -255,7 +225,7 @@ static int toByte(float value) {
 }
 
 public:
-Image(int w, int h) : width(w), height(h), pixels(w * h) {}
+Image(const int w, const int h) : width(w), height(h), pixels(w * h) {}
 
 void setPixel(int x, int y, const Color& c) {
     if (x < 0 || x >= width || y < 0 || y >= height) return;
@@ -280,48 +250,48 @@ void savePPM(const std::string& filename) const {
 int main() {
     std::vector<Sphere3df> spheres = {
         // Boden
-        Sphere3df(Vector3df{0.0f, -100.5f, -1.0f}, 100.0f, Color(0.5f, 0.5f, 0.5f)),
+        Sphere3df(Vector3df{0.0f, -100.5f, -1.0f}, 100.0f, Color(0.5f, 0.5f, 0.5f), Material(default_material())),
 
         // Decke
-        Sphere3df(Vector3df{0.0f, 102.0f, -1.0f}, 100.0f, Color(0.5f, 0.5f, 0.5f)),
+        Sphere3df(Vector3df{0.0f, 100.8f, -1.0f}, 100.0f, Color(0.5f, 0.5f, 0.5f), Material(default_material())),
 
         // Rückwand
-        Sphere3df(Vector3df{0.0f, 0.0f, -101.5f}, 100.0f, Color(0.5f, 0.5f, 0.5f)),
+        Sphere3df(Vector3df{0.0f, 0.0f, -101.5f}, 100.0f, Color(0.5f, 0.5f, 0.5f), Material(default_material())),
 
         // Rechte Wand (blau)
-        Sphere3df(Vector3df{101.5f, 0.0f, -1.0f}, 100.0f, Color(0.0f, 0.0f, 0.8f)),
+        Sphere3df(Vector3df{101.5f, 0.0f, -1.0f}, 100.0f, Color(0.0f, 0.0f, 0.8f), Material(default_material())),
 
         // Linke Wand (rot)
-        Sphere3df(Vector3df{-101.5f, 0.0f, -1.0f}, 100.0f, Color(0.8f, 0.0f, 0.0f)),
-
-        // Spotlight (helle Kugel an der Decke in der Mitte)
-        //Sphere3df(Vector3df{0.0f, 1.2f, -0.5f}, 0.1f, Color(1.0f, 1.0f, 0.0f)),
-
-        // Glaskugel vorne in der Mitte
-        //Sphere3df(Vector3df{0.0f, -0.2f, -0.6f}, 0.25f, Color(1.0f), false, true, 1.5f),
+        Sphere3df(Vector3df{-101.5f, 0.0f, -1.0f}, 100.0f, Color(0.8f, 0.0f, 0.0f), Material(default_material())),
 
         // Spiegelkugel hinten rechts
-        Sphere3df(Vector3df{0.4f, -0.1f, -0.6f}, 0.4f, Color(1.0f), true, false),
+        Sphere3df(Vector3df{0.5f, -0.25f, -0.5f}, 0.3f, Color(1.0f), Material(shinyMaterial())),
 
         // Normale grüne Kugel hinten links
-        Sphere3df(Vector3df{-0.5f, -0.1f, -0.4f}, 0.4f, Color(0.0f, 1.0f, 0.0f))
+        Sphere3df(Vector3df{-0.5f, -0.15f, -0.5f}, 0.3f, Color(0.0f, 1.0f, 0.0f), Material(default_material()))
     };
 
+    // std::vector<Light> lights = {
+    //     Light(Vector3df{2, 2, 2}, Color(1.0f), 8.0f),
+    //     Light(Vector3df{-2, 1, 2}, Color(1.0f), 6.0f)
+    // };
 
-    Scene scene(spheres);
-    Light light(Vector3df{0.0f, 4.0f, -0.5f}, Color(1.0f, 1.0f, 1.0f), 1.5f);
 
-    Renderer renderer(scene, light);
+    const Scene scene(spheres);
+    // const Light light(Vector3df{0.0f, 3.0f, 0.0f}, Color(1.0f, 1.0f, 1.0f), 3.0f);
+    const Light light(Vector3df{1.0f, 0.5f, 1.0f}, Color(1.0f, 1.0f, 1.0f), 0.5f);
+
+    const Renderer renderer(scene, light);
 
 
-    int width = 400;
-    int height = 400;
+    constexpr int width = 800;
+    constexpr int height = 400;
     Image image(width, height);
 
-    Camera camera(
+    const Camera camera(
         Vector3df{0, 0, 1},      // Position der Kamera
         Vector3df{0, 0, -1},     // Blickrichtung
-        Vector3df{0, 2, 0},      // "Oben"
+        Vector3df{0, 1, 0},      // "Oben"
         90.0f * M_PI / 180.0f,   // FOV in RADIANS!
         width,
         height
@@ -338,6 +308,7 @@ int main() {
 
     // ✅ Jetzt korrekt: nach dem Raytracing speichern
     image.savePPM("output.ppm");
+    std::cout << "Saved output.ppm" << std::endl;
 
     return 0;
 }

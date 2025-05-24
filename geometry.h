@@ -6,6 +6,7 @@
 #include "math.h"
 #include <iostream>
 #include "color.hpp"
+#include "material.h"
 
 // contains geometric shapes and related stuff, like spheres, triangles, intersection algorithms.
 
@@ -87,18 +88,25 @@ class Sphere {
 protected:
   Vector<FLOAT,N> center;
   FLOAT radius;
+  Material material;
 public:
 
 Vector<FLOAT, N> getCenter() const { return center; }
+[[nodiscard]] Material getMaterial() const { return material; }
 
+  
   Color color;
 
- Sphere(Vector<FLOAT,N> center, FLOAT radius, const Color color)
-    : center(center), radius(radius), color(color) {}
+ Sphere(Vector<FLOAT,N> center, FLOAT radius, const Color color, Material m)
+    : center(center), radius(radius), color(color), material(m) {}
 
-  Sphere() : center(Vector<FLOAT,N>{0.0f}), radius(0.0f), color(0.0f, 0.0f, 0.0f) {}
+  Sphere() : center(Vector<FLOAT, N>{0.0f}), radius(0.0f), material(default_material()), color(0.0f, 0.0f, 0.0f) {
+  }
+
 
  // Sphere(Vector<FLOAT,N> center, FLOAT radius);
+  
+  
   // returns true iff the given ray intersects this sphere
   // context.intersection is set to the intersection point,
   // context.normal is set to the intersection normal facing away from the surface
@@ -119,30 +127,6 @@ Vector<FLOAT, N> getCenter() const { return center; }
   bool inside(const Vector<FLOAT, N> p) const;
   
 };
-using Sphere3dfBase = Sphere<float, 3>;
-
-class Sphere3df : public Sphere3dfBase {
-public:
-  bool reflective;
-  bool transparent;
-  float refractiveIndex;
-
-  Sphere3df(Vector3df center, float radius, const Color& color,
-            bool reflective = false,
-            bool transparent = false,
-            float refractiveIndex = 1.0f)
-      : Sphere3dfBase(center, radius, color),
-        reflective(reflective),
-        transparent(transparent),
-        refractiveIndex(refractiveIndex) {}
-
-  Sphere3df() : Sphere3dfBase(), reflective(false), transparent(false), refractiveIndex(1.0f) {}
-};
-
-
-
-
-
 
 template <class FLOAT, size_t N>
 class Triangle {
@@ -185,7 +169,7 @@ typedef AxisAlignedBoundingBox<float, 2u> AABB2df;
 typedef AxisAlignedBoundingBox<float, 3u> AABB3df;
 
 typedef Sphere<float, 2u> Sphere2df;
-//typedef Sphere<float, 3u> Sphere3df;
+typedef Sphere<float, 3u> Sphere3df;
 
 typedef Triangle<float, 3u> Triangle3df;
 

@@ -175,6 +175,7 @@ CMakeFiles/raytracer.dir/geometry.cc.obj
  C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/color.hpp
  C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/geometry.h
  C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/geometry.tcc
+ C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/material.h
  C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/math.h
 
 CMakeFiles/raytracer.dir/math.cc.obj
@@ -547,5 +548,6 @@ CMakeFiles/raytracer.dir/raytracer.cc.obj
  C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/color.hpp
  C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/geometry.h
  C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/geometry.tcc
+ C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/material.h
  C:/Users/cgerl/OneDrive/HKA/SS25/Computergrafik/Labor/Aufgabe 2/math.h
 

@@ -167,4 +167,5 @@ CMakeFiles/raytracer.dir/geometry.cc.obj: \
  C:/msys64/ucrt64/include/c++/14.2.0/istream \
  C:/msys64/ucrt64/include/c++/14.2.0/bits/istream.tcc \
  C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe\ 2\color.hpp \
+ C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe\ 2\material.h \
  C:\Users\cgerl\OneDrive\HKA\SS25\Computergrafik\Labor\Aufgabe\ 2\geometry.tcc
