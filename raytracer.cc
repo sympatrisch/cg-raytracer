@@ -140,7 +140,7 @@ class Renderer {
 public:
     Scene scene;
     Light light;
-    int maxDepth = 3;
+    int maxDepth = 6;
 
     Renderer(const Scene& s, const Light& l) : scene(s), light(l) {}
 
@@ -151,14 +151,14 @@ public:
 
         Sphere3df hitObject;
         float t;
-        if (scene.intersect(ray, hitObject, t)) {
-            Vector3df hitPoint = ray.origin + t * ray.direction;
-            Vector3df normal = (hitPoint - hitObject.getCenter()).normalized();
-            Vector3df toLight = (light.position - hitPoint).normalized();
-            Vector3df toView = (-1.0f * ray.direction).normalized();
-            Vector3df halfVector = (toLight + toView).normalized();
+        if (scene.intersect(ray, hitObject, t)) {                                   // Ein Objekt getroffen
+            Vector3df hitPoint = ray.origin + t * ray.direction;                    //Berechne den exakten Punkt auf dem Objekt, wo der Strahl auftrifft
+            Vector3df normal = (hitPoint - hitObject.getCenter()).normalized();     //Berechne den Oberflächennormalenvektor am Treffpunkt
+            Vector3df toLight = (light.position - hitPoint).normalized();           //Richtung vom Trefferpunkt zur Lichtquelle
+            Vector3df toView = (-1.0f * ray.direction).normalized();                //Richtung zur Kamera (also entgegengesetzt zur Strahlrichtung)
+            Vector3df halfVector = (toLight + toView).normalized();                 //Mittelwert von Licht- und Blickrichtung
 
-            Material mat = hitObject.getMaterial();
+            Material mat = hitObject.getMaterial(); //Materialienigenschaften des getroffenen Objekts abfragen
 
             // Ambient
             Color ambient = mat.ambient * hitObject.color;
@@ -168,19 +168,20 @@ public:
             scaledNormal.operator*=(0.001f);
             Vector3df offsetPoint = hitPoint;
             offsetPoint.operator+=(scaledNormal);
-            Ray3df shadowRay(offsetPoint, toLight);
+            Ray3df shadowRay(offsetPoint, toLight); //Baue einen Schattenstrahl zur Lichtquelle
             Sphere3df blocker;
             float tShadow;
 
 
-            Vector3df test = light.position;
+            Vector3df test = light.position; //Bestimme die Distanz zur Lichtquelle
             test.operator-=(offsetPoint);
             float lightDistance = test.length();
             if (scene.intersect(shadowRay, blocker, tShadow) && tShadow < lightDistance) {
                 // Im Schatten: nur Ambient + Reflektion, keine direkte Beleuchtung
-                Vector3df reflectDir = ray.direction - 2 * (ray.direction * normal) * normal;
+
+                Vector3df reflectDir = ray.direction - 2 * (ray.direction * normal) * normal; //Berechne reflektierten Strahl (spiegelnd)
                 Ray3df reflectRay(offsetPoint, reflectDir.normalized());
-                Color reflectedColor = trace(reflectRay, depth + 1);
+                Color reflectedColor = trace(reflectRay, depth + 1); //Verfolge reflektierten Strahl (rekursiver Aufruf)
 
                 Color reflectWeight(
                     1.0f - mat.reflectivity.r,
@@ -224,7 +225,6 @@ public:
     }
 };
 
-
 class Image {
 private:
 int width, height;
@@ -257,7 +257,6 @@ void savePPM(const std::string& filename) const {
 
 };
 
-
 int main() {
     std::vector<Sphere3df> spheres = {
         // Boden
@@ -272,7 +271,7 @@ int main() {
         // Vorderwand
         Sphere3df(Vector3df{0.0f, 0.0f, 101.5f}, 100.0f, Color(0.0f, 0.0f, 1.0f), Material(shinyMaterial())),
 
-        // Rechte Wand (blau)
+        // Rechte Wand (grün)
         Sphere3df(Vector3df{101.5f, 0.0f, -1.0f}, 100.0f, Color(0.0f, 1.0f, 0.0f), Material(default_material())),
 
         // Linke Wand (rot)
@@ -285,21 +284,14 @@ int main() {
         Sphere3df(Vector3df{-0.5f, -0.15f, -0.4f}, 0.4f, Color(0.0f, 1.0f, 0.0f), Material(default_material()))
     };
 
-    // std::vector<Light> lights = {
-    //     Light(Vector3df{2, 2, 2}, Color(1.0f), 8.0f),
-    //     Light(Vector3df{-2, 1, 2}, Color(1.0f), 6.0f)
-    // };
-
-
+    // Erstellen der Szene mit den Sphären
     const Scene scene(spheres);
-    // const Light light(Vector3df{0.0f, 3.0f, 0.0f}, Color(1.0f, 1.0f, 1.0f), 3.0f);
     const Light light(Vector3df{1.0f, 0.5f, 1.0f}, Color(1.0f, 1.0f, 1.0f), 0.5f);
-
     const Renderer renderer(scene, light);
 
-
+    // Erstellen des Bildes
     constexpr int width = 800;
-    constexpr int height = 600;
+    constexpr int height = 400;
     Image image(width, height);
 
     const Camera camera(
@@ -311,7 +303,7 @@ int main() {
         height
     );
 
-    // ✅ Jetzt: nur einmal rendern – mit Rays!
+    // Rendern des Bildes
     for (int y = 0; y < height; ++y) {
         for (int x = 0; x < width; ++x) {
             Ray3df ray = camera.get_ray(x, y);
@@ -320,7 +312,7 @@ int main() {
         }
     }
 
-    // ✅ Jetzt korrekt: nach dem Raytracing speichern
+    // Speichern des Bildes im PPM-Format
     image.savePPM("output.ppm");
     std::cout << "Saved output.ppm" << std::endl;
 

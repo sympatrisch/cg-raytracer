@@ -88,20 +88,19 @@ class Sphere {
 protected:
   Vector<FLOAT,N> center;
   FLOAT radius;
-  Material material;
+  Material material; //add Material class
 public:
 
 Vector<FLOAT, N> getCenter() const { return center; }
 [[nodiscard]] Material getMaterial() const { return material; }
 
   
-  Color color;
+  Color color; //add color class
 
  Sphere(Vector<FLOAT,N> center, FLOAT radius, const Color color, Material m)
-    : center(center), radius(radius), color(color), material(m) {}
+    : center(center), radius(radius), color(color), material(m) {}//constructor with parameters
 
-  Sphere() : center(Vector<FLOAT, N>{0.0f}), radius(0.0f), material(default_material()), color(0.0f, 0.0f, 0.0f) {
-  }
+  Sphere() : center(Vector<FLOAT, N>{0.0f}), radius(0.0f), material(default_material()), color(0.0f, 0.0f, 0.0f) {}//default constructor
 
 
  // Sphere(Vector<FLOAT,N> center, FLOAT radius);
