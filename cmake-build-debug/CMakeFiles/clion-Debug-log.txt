@@ -1,0 +1,4 @@
+/usr/bin/cmake -DCMAKE_BUILD_TYPE=Debug -G "Unix Makefiles" -S /home/sympatrisch/projects/cg-labor/Raytracing -B /home/sympatrisch/projects/cg-labor/Raytracing
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/sympatrisch/projects/cg-labor/Raytracing
